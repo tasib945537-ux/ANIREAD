@@ -355,13 +355,20 @@ export const MangaCanvasPage: React.FC<MangaCanvasPageProps> = ({
               // Keep lettering readable while fitting inside the detected bubble/text region.
               const fontSize = `${Math.max(7, Math.min(18, fittedSize * hierarchyScale * 0.84))}px`;
 
+              const isArtworkText = item.background === 'transparent';
               const isDark = item.background === 'dark' || item.fontColor === 'white';
               const isRed = item.fontColor === 'red' || (isVertical && !isDark);
 
-              // Opaque lettering masks hide the source glyphs inside detected regions. This is a clean overlay pass; full artwork inpainting needs a separate image-restoration model.
-              let bubbleClasses = 'bg-white text-slate-950 rounded-[46%] shadow-none border-0';
+              // Floating artwork lettering must not become a giant solid card. Keep the artwork visible and use manga-style outlined glyphs.
+              let bubbleClasses = isArtworkText
+                ? 'bg-transparent text-white rounded-none shadow-none border-0'
+                : 'bg-white text-slate-950 rounded-[46%] shadow-none border-0';
 
-              if (isVertical) {
+              if (isArtworkText) {
+                bubbleClasses = isRed
+                  ? 'bg-transparent text-red-600 rounded-none shadow-none border-0'
+                  : 'bg-transparent text-white rounded-none shadow-none border-0';
+              } else if (isVertical) {
                 bubbleClasses = isRed
                   ? 'bg-white text-red-700 font-extrabold rounded-md shadow-none border-0'
                   : 'bg-white text-slate-950 font-bold rounded-md shadow-none border-0';
@@ -407,7 +414,7 @@ export const MangaCanvasPage: React.FC<MangaCanvasPageProps> = ({
                   title="Tap to inspect original text or adjust alignment (Google Lens)"
                 >
                   <span
-                    style={{ fontSize, lineHeight: 1.12, letterSpacing: '-0.015em', overflowWrap: 'anywhere', textShadow: 'none', fontKerning: 'normal' }}
+                    style={{ fontSize, lineHeight: 1.12, letterSpacing: '-0.015em', overflowWrap: 'anywhere', textShadow: isArtworkText ? '-1.5px -1.5px 0 #111, 1.5px -1.5px 0 #111, -1.5px 1.5px 0 #111, 1.5px 1.5px 0 #111, 0 2px 3px #111' : 'none', WebkitTextStroke: isArtworkText ? '0.35px #111' : undefined, fontKerning: 'normal' }}
                     className={`break-words w-full select-none ${
                       item.type === 'sfx' || item.type === 'heading' ? 'font-black' : 'font-bold'
                     } ${adj.showOriginal ? 'italic text-indigo-900 dark:text-indigo-200' : ''}`}
