@@ -718,14 +718,16 @@ Detect and translate EVERY SINGLE piece of visible text across all panels of the
 
 For each detected text region, output:
 - id: incremental integer starting at 1
-- box_2d: [ymin, xmin, ymax, xmax] as normalized integers from 0 to 1000 enclosing the text region
+- box_2d: [ymin, xmin, ymax, xmax] as normalized integers from 0 to 1000. The box MUST tightly enclose ONLY the visible source letters, not the whole panel, page, speech bubble, character, or empty surrounding area.
 - originalText: exact transcribed text from the image
 - translatedText: natural, fluent translation in ${targetName} (native script, e.g., বাংলা for Bengali, हिन्दी for Hindi, English for English)
 - type: one of "bubble", "narration", "thought", "sfx", "heading", "caption"
 - direction: "vertical" or "horizontal"
 - fontSize: "small", "medium", "large", or "extra-large"
-- background: "white", "dark", "transparent", or "screentone"
-- fontColor: "black", "white", or "red"`;
+- background: use "transparent" for all text printed directly over artwork, large titles, SFX, margin lettering, and captions without a solid speech balloon. Use "white" or "dark" ONLY when the text is clearly inside a solid white/dark speech balloon or narration panel.
+- fontColor: "black", "white", or "red"
+
+NEVER invent a large rectangular panel behind text. NEVER classify artwork lettering or SFX as a dark/white bubble. If a precise tight text box cannot be identified, omit that region rather than guessing a large box.`;
 
       const response = await activeClient.models.generateContent({
         model: 'gemini-4-hydrogen',
@@ -815,17 +817,21 @@ For each detected text region, output:
             ymax = Math.max(ymin + 15, Math.min(1000, ymax));
             xmax = Math.max(xmin + 15, Math.min(1000, xmax));
 
+            const detectedType = String(d.type || 'bubble').toLowerCase();
+            const isArtworkLettering = ['sfx', 'heading', 'caption'].includes(detectedType);
+            const detectedBackground = String(d.background || 'transparent').toLowerCase();
             return {
               id: d.id || idx + 1,
               originalText: (d.originalText || '').trim(),
               translatedText: (d.translatedText || d.originalText || '').trim(),
               detectedLanguage: d.detectedLanguage || 'auto',
-              type: d.type || 'bubble',
+              type: detectedType,
               direction: d.direction || 'horizontal',
               speaker: d.speaker,
               fontSize: d.fontSize || 'medium',
-              background: d.background || 'white',
-              fontColor: d.fontColor || (d.background === 'dark' ? 'white' : 'black'),
+              // Artwork lettering is never painted over with an opaque rectangle.
+              background: isArtworkLettering ? 'transparent' : (['white', 'dark', 'transparent', 'screentone'].includes(detectedBackground) ? detectedBackground : 'transparent'),
+              fontColor: d.fontColor || (detectedBackground === 'dark' ? 'white' : 'black'),
               confidence: typeof d.confidence === 'number' ? d.confidence : 0.95,
               box: {
                 ymin: ymin / 1000,
