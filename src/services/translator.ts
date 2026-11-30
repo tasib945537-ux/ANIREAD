@@ -250,6 +250,12 @@ function getOcrLanguage(sourceLanguage: string): { primary: string; fallback?: s
   if (source === 'ko' || source.includes('korean') || source.includes('한국어')) return { primary: 'kor', vertical: false };
   if (source === 'zh' || source.includes('chinese') || source.includes('中文')) return { primary: 'chi_sim', vertical: false };
   if (source === 'ru' || source.includes('russian')) return { primary: 'rus', vertical: false };
+  if (source === 'tr' || source.includes('turkish') || source.includes('türkçe')) return { primary: 'tur', vertical: false };
+  if (source === 'es' || source.includes('spanish') || source.includes('español')) return { primary: 'spa', vertical: false };
+  if (source === 'fr' || source.includes('french') || source.includes('français')) return { primary: 'fra', vertical: false };
+  if (source === 'de' || source.includes('german') || source.includes('deutsch')) return { primary: 'deu', vertical: false };
+  if (source === 'it' || source.includes('italian') || source.includes('italiano')) return { primary: 'ita', vertical: false };
+  if (source === 'pt' || source.includes('portuguese')) return { primary: 'por', vertical: false };
   return { primary: 'eng', vertical: false };
 }
 
@@ -408,8 +414,8 @@ async function translateMangaPageWithLocalOcr(params: {
         dialogues[index] = {
           id: index + 1, originalText, translatedText,
           detectedLanguage: activeLanguage === 'eng' ? 'English' : activeLanguage === 'jpn_vert' || activeLanguage === 'jpn' ? 'Japanese' : activeLanguage,
-          type: 'bubble', direction: ocrLanguage.vertical ? 'vertical' : 'horizontal',
-          // OCR-only regions on illustrated artwork are floating lettering, not speech-bubble fills.
+          type: 'caption', direction: ocrLanguage.vertical ? 'vertical' : 'horizontal',
+          // OCR line boxes are transparent lettering regions, not guessed speech-bubble panels.
           background: 'transparent',
           confidence: Math.max(0, Math.min(1, Number(line.confidence || 0) / 100)),
           box: { ymin, xmin, ymax, xmax }, top: ymin * 100, left: xmin * 100,
@@ -512,7 +518,7 @@ export async function translateMangaPage(params: {
 
   const mangaIdentity = String(mangaId ?? mangaTitle);
   const chapterIdentity = String(chapterId ?? chapterNumber);
-  const cacheKey = `manga_vision_v1:${encodeURIComponent(mangaIdentity)}:${encodeURIComponent(chapterIdentity)}:${pageNumber}:${sourceLanguage.toLowerCase()}:${targetLanguage}`;
+  const cacheKey = `manga_vision_v3:${encodeURIComponent(mangaIdentity)}:${encodeURIComponent(chapterIdentity)}:${pageNumber}:${sourceLanguage.toLowerCase()}:${targetLanguage}`;
   if (!force && pageMemoryCache.has(cacheKey)) {
     const cached = pageMemoryCache.get(cacheKey)!;
     if (cached.dialogues?.length && cached.provider !== 'untranslated') return { ...cached, cached: true };
