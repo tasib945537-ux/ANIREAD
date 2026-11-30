@@ -336,8 +336,8 @@ export const MangaCanvasPage: React.FC<MangaCanvasPageProps> = ({
               // Clamp coordinates within manga boundaries
               top = Math.max(0.2, Math.min(97.5, top));
               left = Math.max(0.2, Math.min(97.5, left));
-              width = Math.max(5.5, Math.min(98 - left, width));
-              height = Math.max(3.2, Math.min(98 - top, height));
+              width = Math.max(0.8, Math.min(98 - left, width));
+              height = Math.max(0.8, Math.min(98 - top, height));
 
               // Match translated lettering to the actual detected source rectangle.
               const imageRect = imgRef.current?.getBoundingClientRect();
@@ -353,9 +353,9 @@ export const MangaCanvasPage: React.FC<MangaCanvasPageProps> = ({
                 : item.fontSize === 'large' ? 1.05 : 1;
               const fittedSize = fitOverlayFontSize(displayText || '', Math.max(8, regionWidthPx - 8), Math.max(8, regionHeightPx - 8), fontFamily, 600);
               // Keep lettering readable while fitting inside the detected bubble/text region.
-              const fontSize = `${Math.max(7, Math.min(18, fittedSize * hierarchyScale * 0.84))}px`;
+              const fontSize = `${Math.max(6, Math.min(18, fittedSize * hierarchyScale * 0.84))}px`;
 
-              const isArtworkText = item.background === 'transparent';
+              const isArtworkText = item.background === 'transparent' || translatedData?.provider?.startsWith('local-') === true;
               const isDark = item.background === 'dark' || item.fontColor === 'white';
               const isRed = item.fontColor === 'red' || (isVertical && !isDark);
 
@@ -406,7 +406,7 @@ export const MangaCanvasPage: React.FC<MangaCanvasPageProps> = ({
                     minHeight: `${height}%`,
                     writingMode: isVertical ? 'vertical-rl' : 'horizontal-tb',
                   }}
-                  className={`absolute px-[2px] py-[1px] flex flex-col items-center justify-center text-center overflow-hidden pointer-events-auto leading-none cursor-pointer transition-colors ${bubbleClasses} ${fontClass} ${
+                  className={`absolute p-0 flex flex-col items-center justify-center text-center overflow-hidden pointer-events-auto leading-none cursor-pointer transition-colors ${bubbleClasses} ${fontClass} ${
                     isSelected
                       ? 'ring-2 ring-indigo-500 shadow-xl z-30'
                       : ''
@@ -414,7 +414,7 @@ export const MangaCanvasPage: React.FC<MangaCanvasPageProps> = ({
                   title="Tap to inspect original text or adjust alignment (Google Lens)"
                 >
                   <span
-                    style={{ fontSize, lineHeight: 1.12, letterSpacing: '-0.015em', overflowWrap: 'anywhere', textShadow: isArtworkText ? '-1.5px -1.5px 0 #111, 1.5px -1.5px 0 #111, -1.5px 1.5px 0 #111, 1.5px 1.5px 0 #111, 0 2px 3px #111' : 'none', WebkitTextStroke: isArtworkText ? '0.35px #111' : undefined, fontKerning: 'normal' }}
+                    style={{ fontSize, lineHeight: 1.06, letterSpacing: '-0.02em', overflowWrap: 'anywhere', textShadow: isArtworkText ? '-1px -1px 0 #111, 1px -1px 0 #111, -1px 1px 0 #111, 1px 1px 0 #111, 0 1px 2px #111' : 'none', WebkitTextStroke: isArtworkText ? '0.25px #111' : undefined, fontKerning: 'normal' }}
                     className={`break-words w-full select-none ${
                       item.type === 'sfx' || item.type === 'heading' ? 'font-black' : 'font-bold'
                     } ${adj.showOriginal ? 'italic text-indigo-900 dark:text-indigo-200' : ''}`}
