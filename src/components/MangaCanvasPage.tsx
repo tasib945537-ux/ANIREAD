@@ -353,32 +353,32 @@ export const MangaCanvasPage: React.FC<MangaCanvasPageProps> = ({
                 : item.fontSize === 'large' ? 1.05 : 1;
               const fittedSize = fitOverlayFontSize(displayText || '', Math.max(8, regionWidthPx - 8), Math.max(8, regionHeightPx - 8), fontFamily, 600);
               // Keep lettering readable while fitting inside the detected bubble/text region.
-              const fontSize = `${Math.max(7, Math.min(22, fittedSize * hierarchyScale * 0.96))}px`;
+              const fontSize = `${Math.max(7, Math.min(18, fittedSize * hierarchyScale * 0.84))}px`;
 
               const isDark = item.background === 'dark' || item.fontColor === 'white';
               const isRed = item.fontColor === 'red' || (isVertical && !isDark);
 
-              // Match source lettering regions instead of drawing generic rectangular cards.
-              let bubbleClasses = 'bg-white/95 text-slate-950 rounded-[46%] shadow-none border-0';
+              // Opaque lettering masks hide the source glyphs inside detected regions. This is a clean overlay pass; full artwork inpainting needs a separate image-restoration model.
+              let bubbleClasses = 'bg-white text-slate-950 rounded-[46%] shadow-none border-0';
 
               if (isVertical) {
                 bubbleClasses = isRed
-                  ? 'bg-white/95 text-red-700 font-extrabold rounded-md shadow-none border-0'
-                  : 'bg-white/95 text-slate-950 font-bold rounded-md shadow-none border-0';
+                  ? 'bg-white text-red-700 font-extrabold rounded-md shadow-none border-0'
+                  : 'bg-white text-slate-950 font-bold rounded-md shadow-none border-0';
               } else if (item.type === 'thought' || item.type === 'bubble') {
                 bubbleClasses = isDark
-                  ? 'bg-slate-950/95 text-white rounded-[46%] shadow-none border-0'
-                  : 'bg-white/95 text-slate-950 rounded-[46%] shadow-none border-0';
+                  ? 'bg-slate-950 text-white rounded-[46%] shadow-none border-0'
+                  : 'bg-white text-slate-950 rounded-[46%] shadow-none border-0';
               } else if (item.type === 'sfx') {
                 bubbleClasses = isDark
-                  ? 'bg-black/90 text-amber-200 font-extrabold rounded-xl shadow-none border-0'
-                  : 'bg-white/90 text-red-700 font-extrabold rounded-xl shadow-none border-0';
+                  ? 'bg-black text-amber-200 font-extrabold rounded-xl shadow-none border-0'
+                  : 'bg-white text-red-700 font-extrabold rounded-xl shadow-none border-0';
               } else if (item.type === 'narration' || item.type === 'heading' || item.type === 'caption') {
                 bubbleClasses = isDark
-                  ? 'bg-slate-950/95 text-slate-100 rounded-md shadow-none border-0 font-semibold'
-                  : 'bg-white/95 text-slate-950 rounded-md shadow-none border-0 font-semibold';
+                  ? 'bg-slate-950 text-slate-100 rounded-md shadow-none border-0 font-semibold'
+                  : 'bg-white text-slate-950 rounded-md shadow-none border-0 font-semibold';
               } else if (isDark) {
-                bubbleClasses = 'bg-slate-950/95 text-slate-100 rounded-[46%] shadow-none border-0';
+                bubbleClasses = 'bg-slate-950 text-slate-100 rounded-[46%] shadow-none border-0';
               }
 
               const isSelected = selectedDialogueId === item.id;
@@ -399,7 +399,7 @@ export const MangaCanvasPage: React.FC<MangaCanvasPageProps> = ({
                     minHeight: `${height}%`,
                     writingMode: isVertical ? 'vertical-rl' : 'horizontal-tb',
                   }}
-                  className={`absolute p-0 flex flex-col items-center justify-center text-center overflow-hidden pointer-events-auto leading-none cursor-pointer transition-colors ${bubbleClasses} ${fontClass} ${
+                  className={`absolute px-[2px] py-[1px] flex flex-col items-center justify-center text-center overflow-hidden pointer-events-auto leading-none cursor-pointer transition-colors ${bubbleClasses} ${fontClass} ${
                     isSelected
                       ? 'ring-2 ring-indigo-500 shadow-xl z-30'
                       : ''
@@ -407,7 +407,7 @@ export const MangaCanvasPage: React.FC<MangaCanvasPageProps> = ({
                   title="Tap to inspect original text or adjust alignment (Google Lens)"
                 >
                   <span
-                    style={{ fontSize, lineHeight: 1.08, letterSpacing: '-0.01em', overflowWrap: 'anywhere', textShadow: 'none' }}
+                    style={{ fontSize, lineHeight: 1.12, letterSpacing: '-0.015em', overflowWrap: 'anywhere', textShadow: 'none', fontKerning: 'normal' }}
                     className={`break-words w-full select-none ${
                       item.type === 'sfx' || item.type === 'heading' ? 'font-black' : 'font-bold'
                     } ${adj.showOriginal ? 'italic text-indigo-900 dark:text-indigo-200' : ''}`}
@@ -424,7 +424,7 @@ export const MangaCanvasPage: React.FC<MangaCanvasPageProps> = ({
         {activeDialogue && (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="absolute bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-sm bg-slate-950/95 text-white border border-indigo-500/60 shadow-2xl rounded-2xl p-3 z-40 backdrop-blur-md animate-in fade-in slide-in-from-bottom-2 duration-150"
+            className="absolute bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-sm bg-slate-950 text-white border border-indigo-500/60 shadow-2xl rounded-2xl p-3 z-40 backdrop-blur-md animate-in fade-in slide-in-from-bottom-2 duration-150"
           >
             <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-800">
               <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-300">
@@ -574,7 +574,7 @@ export const MangaCanvasPage: React.FC<MangaCanvasPageProps> = ({
             ) : translatedData?.provider === 'untranslated' ? (
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="bg-slate-950/95 border border-rose-500/50 text-slate-100 rounded-xl px-3 py-2 shadow-2xl backdrop-blur-md flex items-center gap-2.5 max-w-xs"
+                className="bg-slate-950 border border-rose-500/50 text-slate-100 rounded-xl px-3 py-2 shadow-2xl backdrop-blur-md flex items-center gap-2.5 max-w-xs"
               >
                 <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
                 <div className="text-[11px] leading-snug text-left min-w-0">
