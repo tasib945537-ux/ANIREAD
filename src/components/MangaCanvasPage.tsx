@@ -351,32 +351,34 @@ export const MangaCanvasPage: React.FC<MangaCanvasPageProps> = ({
               const hierarchyScale = item.fontSize === 'small' || item.type === 'caption' ? 0.88
                 : item.fontSize === 'extra-large' || item.type === 'heading' ? 1.12
                 : item.fontSize === 'large' ? 1.05 : 1;
-              const fittedSize = fitOverlayFontSize(displayText || '', Math.max(8, regionWidthPx - 2), Math.max(8, regionHeightPx - 2), fontFamily, 500);\n              // Normal manga lettering, not oversized translated bubbles.\n              const fontSize = `${Math.max(6, Math.min(12, fittedSize * hierarchyScale * 0.82))}px`;
+              const fittedSize = fitOverlayFontSize(displayText || '', Math.max(8, regionWidthPx - 8), Math.max(8, regionHeightPx - 8), fontFamily, 600);
+              // Keep lettering readable while fitting inside the detected bubble/text region.
+              const fontSize = `${Math.max(7, Math.min(22, fittedSize * hierarchyScale * 0.96))}px`;
 
               const isDark = item.background === 'dark' || item.fontColor === 'white';
               const isRed = item.fontColor === 'red' || (isVertical && !isDark);
 
-              // Google Lens style inpainting / seamless speech bubble matching
-              let bubbleClasses =
-                'bg-white/96 text-slate-950 rounded-none shadow-none border-0';
+              // Match source lettering regions instead of drawing generic rectangular cards.
+              let bubbleClasses = 'bg-white/95 text-slate-950 rounded-[46%] shadow-none border-0';
 
               if (isVertical) {
-                // Vertical banner like "HE CRAVES MONEY!" ("সে টাকার জন্য আকুল!")
                 bubbleClasses = isRed
-                  ? 'bg-white/96 text-red-700 font-semibold rounded-none shadow-none border-0'
-                  : 'bg-white/96 text-slate-950 font-semibold rounded-none shadow-none border-0';
-              } else if (item.type === 'thought') {
-                bubbleClasses = 'bg-white/96 text-slate-950 rounded-none shadow-none border-0';
+                  ? 'bg-white/95 text-red-700 font-extrabold rounded-md shadow-none border-0'
+                  : 'bg-white/95 text-slate-950 font-bold rounded-md shadow-none border-0';
+              } else if (item.type === 'thought' || item.type === 'bubble') {
+                bubbleClasses = isDark
+                  ? 'bg-slate-950/95 text-white rounded-[46%] shadow-none border-0'
+                  : 'bg-white/95 text-slate-950 rounded-[46%] shadow-none border-0';
               } else if (item.type === 'sfx') {
                 bubbleClasses = isDark
-                  ? 'bg-black/94 text-amber-200 font-semibold tracking-normal rounded-none shadow-none border-0'
-                  : 'bg-white/96 text-red-700 font-semibold tracking-normal rounded-none shadow-none border-0';
-              } else if (item.type === 'narration' || item.type === 'heading') {
+                  ? 'bg-black/90 text-amber-200 font-extrabold rounded-xl shadow-none border-0'
+                  : 'bg-white/90 text-red-700 font-extrabold rounded-xl shadow-none border-0';
+              } else if (item.type === 'narration' || item.type === 'heading' || item.type === 'caption') {
                 bubbleClasses = isDark
-                  ? 'bg-slate-950/95 text-slate-100 rounded-md border border-slate-700/80 font-medium'
-                  : 'bg-white/94 text-slate-950 rounded-sm border-0 font-medium';
+                  ? 'bg-slate-950/95 text-slate-100 rounded-md shadow-none border-0 font-semibold'
+                  : 'bg-white/95 text-slate-950 rounded-md shadow-none border-0 font-semibold';
               } else if (isDark) {
-                bubbleClasses = 'bg-slate-950/95 text-slate-100 rounded-[35%] sm:rounded-[45%] shadow-sm border border-slate-800';
+                bubbleClasses = 'bg-slate-950/95 text-slate-100 rounded-[46%] shadow-none border-0';
               }
 
               const isSelected = selectedDialogueId === item.id;
