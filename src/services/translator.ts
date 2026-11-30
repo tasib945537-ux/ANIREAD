@@ -409,6 +409,8 @@ async function translateMangaPageWithLocalOcr(params: {
           id: index + 1, originalText, translatedText,
           detectedLanguage: activeLanguage === 'eng' ? 'English' : activeLanguage === 'jpn_vert' || activeLanguage === 'jpn' ? 'Japanese' : activeLanguage,
           type: 'bubble', direction: ocrLanguage.vertical ? 'vertical' : 'horizontal',
+          // OCR-only regions on illustrated artwork are floating lettering, not speech-bubble fills.
+          background: 'transparent',
           confidence: Math.max(0, Math.min(1, Number(line.confidence || 0) / 100)),
           box: { ymin, xmin, ymax, xmax }, top: ymin * 100, left: xmin * 100,
           width: (xmax - xmin) * 100, height: (ymax - ymin) * 100,
